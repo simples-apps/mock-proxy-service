@@ -5,6 +5,7 @@ go 1.26.8
 require entgo.io/ent v0.14.6
 
 require (
+	github.com/a-h/templ v0.3.1118 // indirect
 	github.com/gofiber/fiber/v3 v3.8.0 // indirect
 	github.com/gofiber/schema v1.11.2 // indirect
 	github.com/gofiber/utils/v2 v2.6.6 // indirect
