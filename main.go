@@ -9,13 +9,15 @@ import (
 )
 
 func main() {
-	comUI := flag.Bool("ui", false, "ativa a interface web")
+	comInterface := flag.Bool("ui", false, "ativa a interface web")
 	flag.Parse()
 
 	servidor := api.NovoServidor()
 
-	if *comUI {
+	if *comInterface {
 		ui.RegistrarRotas(servidor)
+	} else {
+		api.RegistrarRotaRaiz(servidor)
 	}
 
 	log.Fatal(servidor.Listen(":3000"))

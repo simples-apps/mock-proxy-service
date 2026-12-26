@@ -4,9 +4,21 @@ package api
 
 import "github.com/gofiber/fiber/v3"
 
-// NovoServidor cria uma instância do servidor Fiber.
-// As rotas são registradas pelos pacotes que compõem o serviço
-// (ex: ui.RegistrarRotas).
+// NovoServidor cria uma instância do servidor Fiber com as rotas da API registradas.
 func NovoServidor() *fiber.App {
-	return fiber.New()
+	servidor := fiber.New()
+	configurarRotas(servidor)
+	return servidor
+}
+
+// RegistrarRotaRaiz registra um handler de health check em GET /.
+// Deve ser chamado quando a UI não está ativa.
+func RegistrarRotaRaiz(servidor *fiber.App) {
+	servidor.Get("/", func(c fiber.Ctx) error {
+		return c.SendStatus(fiber.StatusOK)
+	})
+}
+
+func configurarRotas(servidor *fiber.App) {
+	// Rotas específicas da API serão adicionadas aqui.
 }
