@@ -35,6 +35,7 @@ func NovoServidorComCliente(cliente *ent.Client) *fiber.App {
 func RegistrarRotas(servidor *fiber.App, cliente *ent.Client) {
 	s := novoServidorAPI(cliente)
 	s.registrarRotasConfiguracao(servidor)
+	s.registrarRotasRegrasMock(servidor)
 	s.registrarRotasProxy(servidor)
 }
 
