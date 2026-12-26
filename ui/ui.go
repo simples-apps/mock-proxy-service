@@ -4,6 +4,7 @@ package ui
 
 import (
 	"context"
+	_ "embed"
 	"encoding/json"
 	"strconv"
 	"strings"
@@ -18,12 +19,24 @@ import (
 	"github.com/simples-apps/mock-proxy-service/nucleo"
 )
 
+//go:embed static/logo.jpg
+var logoSimplesApps []byte
+
 type servidorUI struct {
 	cliente *ent.Client
 }
 
+func registrarLogo(app *fiber.App) {
+	app.Get("/ui/static/logo.jpg", func(c fiber.Ctx) error {
+		c.Set("Content-Type", "image/jpeg")
+		c.Set("Cache-Control", "public, max-age=86400")
+		return c.Send(logoSimplesApps)
+	})
+}
+
 // RegistrarRotas adiciona a rota básica da UI sem persistência.
 func RegistrarRotas(app *fiber.App) {
+	registrarLogo(app)
 	app.Get("/", func(c fiber.Ctx) error {
 		return render(c, PaginaInicial())
 	})
@@ -32,6 +45,7 @@ func RegistrarRotas(app *fiber.App) {
 // RegistrarRotasComCliente adiciona todas as rotas da UI (Go Templ + HTMX)
 // conectadas ao cliente go-ent fornecido.
 func RegistrarRotasComCliente(app *fiber.App, cliente *ent.Client) {
+	registrarLogo(app)
 	s := &servidorUI{cliente: cliente}
 
 	app.Get("/", s.paginaDashboard)
@@ -161,7 +175,7 @@ func (s *servidorUI) criarIntegracao(c fiber.Ctx) error {
 	modoStr := strings.TrimSpace(c.FormValue("modo"))
 
 	if chave == "" || urlBase == "" {
-		c.Set("HX-Retarget", "#form-integracao-container")
+		c.Set("HX-Retarget", "#modal-form-body")
 		c.Set("HX-Reswap", "innerHTML")
 		return render(c, FormularioIntegracao(IntegracaoView{Chave: chave, URLBase: urlBase, Modo: modoStr, MockStatus: 503}, false, "Chave e URL Base são obrigatórios."))
 	}
@@ -184,7 +198,7 @@ func (s *servidorUI) criarIntegracao(c fiber.Ctx) error {
 
 	ctx := c.Context()
 	if _, err := create.Save(ctx); err != nil {
-		c.Set("HX-Retarget", "#form-integracao-container")
+		c.Set("HX-Retarget", "#modal-form-body")
 		c.Set("HX-Reswap", "innerHTML")
 		return render(c, FormularioIntegracao(IntegracaoView{Chave: chave, URLBase: urlBase, Modo: modoStr, MockStatus: 503}, false, "Erro ao cadastrar integração (verifique se a chave já existe)."))
 	}
@@ -193,6 +207,7 @@ func (s *servidorUI) criarIntegracao(c fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).SendString(err.Error())
 	}
+	c.Set("HX-Trigger", "fecharModal")
 	return render(c, ListaIntegracoes(itens))
 }
 
@@ -205,7 +220,9 @@ func (s *servidorUI) atualizarIntegracao(c fiber.Ctx) error {
 	urlBase := strings.TrimSpace(c.FormValue("url_base"))
 	modoStr := strings.TrimSpace(c.FormValue("modo"))
 	if urlBase == "" {
-		return c.Status(fiber.StatusBadRequest).SendString("URL Base é obrigatória")
+		c.Set("HX-Retarget", "#modal-form-body")
+		c.Set("HX-Reswap", "innerHTML")
+		return render(c, FormularioIntegracao(IntegracaoView{ID: id, URLBase: urlBase, Modo: modoStr, MockStatus: 503}, true, "URL Base é obrigatória."))
 	}
 
 	upd := s.cliente.Integracao.UpdateOneID(id).SetURLBase(urlBase)
@@ -229,13 +246,16 @@ func (s *servidorUI) atualizarIntegracao(c fiber.Ctx) error {
 
 	ctx := c.Context()
 	if _, err := upd.Save(ctx); err != nil {
-		return c.Status(fiber.StatusInternalServerError).SendString(err.Error())
+		c.Set("HX-Retarget", "#modal-form-body")
+		c.Set("HX-Reswap", "innerHTML")
+		return render(c, FormularioIntegracao(IntegracaoView{ID: id, URLBase: urlBase, Modo: modoStr, MockStatus: 503}, true, "Erro ao atualizar integração."))
 	}
 
 	itens, err := s.listarIntegracoesView(ctx)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).SendString(err.Error())
 	}
+	c.Set("HX-Trigger", "fecharModal")
 	return render(c, ListaIntegracoes(itens))
 }
 

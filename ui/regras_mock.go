@@ -129,7 +129,7 @@ func (s *servidorUI) criarRegraMockUI(c fiber.Ctx) error {
 	}
 	nome := strings.TrimSpace(c.FormValue("nome"))
 	if nome == "" {
-		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Retarget", "#modal-form-body")
 		c.Set("HX-Reswap", "innerHTML")
 		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Ativo: true, RespStatus: 200}, false, "Nome é obrigatório."))
 	}
@@ -142,13 +142,13 @@ func (s *servidorUI) criarRegraMockUI(c fiber.Ctx) error {
 
 	criterios, err := lerCriteriosForm(c)
 	if err != nil {
-		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Retarget", "#modal-form-body")
 		c.Set("HX-Reswap", "innerHTML")
 		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, false, err.Error()))
 	}
 	resposta, err := lerRespostaForm(c)
 	if err != nil {
-		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Retarget", "#modal-form-body")
 		c.Set("HX-Reswap", "innerHTML")
 		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, false, err.Error()))
 	}
@@ -173,6 +173,7 @@ func (s *servidorUI) criarRegraMockUI(c fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).SendString(err.Error())
 	}
+	c.Set("HX-Trigger", "fecharModal")
 	return render(c, ListaRegrasMock(id, regras))
 }
 
@@ -183,7 +184,9 @@ func (s *servidorUI) atualizarRegraMockUI(c fiber.Ctx) error {
 	}
 	nome := strings.TrimSpace(c.FormValue("nome"))
 	if nome == "" {
-		return c.Status(fiber.StatusBadRequest).SendString("nome é obrigatório")
+		c.Set("HX-Retarget", "#modal-form-body")
+		c.Set("HX-Reswap", "innerHTML")
+		return render(c, FormularioRegraMock(RegraMockView{ID: regraID, IntegracaoID: id, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, true, "Nome é obrigatório."))
 	}
 
 	ctx := c.Context()
@@ -196,15 +199,15 @@ func (s *servidorUI) atualizarRegraMockUI(c fiber.Ctx) error {
 
 	criterios, err := lerCriteriosForm(c)
 	if err != nil {
-		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Retarget", "#modal-form-body")
 		c.Set("HX-Reswap", "innerHTML")
-		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, false, err.Error()))
+		return render(c, FormularioRegraMock(RegraMockView{ID: regraID, IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, true, err.Error()))
 	}
 	resposta, err := lerRespostaForm(c)
 	if err != nil {
-		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Retarget", "#modal-form-body")
 		c.Set("HX-Reswap", "innerHTML")
-		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, false, err.Error()))
+		return render(c, FormularioRegraMock(RegraMockView{ID: regraID, IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, true, err.Error()))
 	}
 	respBytes, _ := json.Marshal(resposta)
 
@@ -228,6 +231,7 @@ func (s *servidorUI) atualizarRegraMockUI(c fiber.Ctx) error {
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).SendString(err.Error())
 	}
+	c.Set("HX-Trigger", "fecharModal")
 	return render(c, ListaRegrasMock(id, regras))
 }
 

@@ -22,44 +22,627 @@ type IntegracaoView struct {
 
 templ LayoutBase(titulo string) {
 	<!DOCTYPE html>
-	<html lang="pt-BR">
+	<html lang="pt-BR" data-theme="dark">
 		<head>
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<title>{ titulo } — Mock Proxy Service</title>
+			<link rel="icon" type="image/jpeg" href="/ui/static/logo.jpg"/>
+			<script>
+				(function () {
+					var pref = localStorage.getItem("mps-theme") || "system";
+					var resolved = pref === "system"
+						? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+						: pref;
+					document.documentElement.setAttribute("data-theme", resolved);
+					document.documentElement.setAttribute("data-theme-pref", pref);
+				})();
+			</script>
 			<script src="https://unpkg.com/htmx.org@2.0.4"></script>
 			<style>
-				:root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; }
-				body { max-width: 980px; margin: 0 auto; padding: 1.5rem; background: #f8fafc; color: #0f172a; }
-				header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.75rem; }
-				header a { color: #0f172a; text-decoration: none; font-weight: 700; font-size: 1.25rem; }
-				section, .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
-				h2 { margin-top: 0; font-size: 1.1rem; }
-				table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
-				th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
-				th { background: #f1f5f9; }
-				.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
-				label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 0.25rem; color: #334155; }
-				input, select, textarea { padding: 0.45rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 0.9rem; }
-				textarea { min-height: 70px; font-family: ui-monospace, monospace; }
-				button, .btn { display: inline-block; padding: 0.45rem 0.85rem; border: 1px solid #0f172a; background: #0f172a; color: #fff; border-radius: 6px; cursor: pointer; font-size: 0.85rem; text-decoration: none; }
-				.btn-sec { background: #fff; color: #0f172a; }
-				.btn-danger { background: #b91c1c; border-color: #b91c1c; }
-				.acoes { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-				.badge { display: inline-block; padding: 0.15rem 0.45rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #e2e8f0; color: #334155; }
-				.badge-ativo { background: #dcfce7; color: #166534; }
-				.badge-inativo { background: #fee2e2; color: #991b1b; }
-				.erro { color: #b91c1c; font-size: 0.85rem; margin: 0.5rem 0; }
-				.ok { color: #166534; font-size: 0.85rem; margin: 0.5rem 0; }
-				.muted { color: #64748b; font-size: 0.85rem; }
+				:root {
+					--accent-start: #22d3ee;
+					--accent-mid: #3b82f6;
+					--accent-end: #7c3aed;
+					--accent-gradient: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-mid) 50%, var(--accent-end) 100%);
+					--radius-sm: 8px;
+					--radius-md: 12px;
+					--radius-lg: 16px;
+					font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+				}
+
+				html[data-theme="dark"] {
+					color-scheme: dark;
+					--bg: #0b101a;
+					--bg-glow-1: rgba(34, 211, 238, 0.10);
+					--bg-glow-2: rgba(124, 58, 237, 0.12);
+					--surface: #131a26;
+					--surface-hover: #182131;
+					--surface-input: #0e1420;
+					--border: #263144;
+					--border-strong: #34435d;
+					--text: #f1f5f9;
+					--text-muted: #94a3b8;
+					--code-bg: #0d1522;
+					--code-text: #7dd3fc;
+					--shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+					--accent-glow: 0 0 22px rgba(59, 130, 246, 0.35);
+					--danger: #ef4444;
+					--danger-bg: rgba(239, 68, 68, 0.14);
+					--danger-text: #fca5a5;
+					--success-bg: rgba(34, 197, 94, 0.16);
+					--success-text: #86efac;
+					--info-bg: rgba(56, 189, 248, 0.16);
+					--info-text: #7dd3fc;
+					--purple-bg: rgba(139, 92, 246, 0.18);
+					--purple-text: #c4b5fd;
+					--warn-bg: rgba(245, 158, 11, 0.16);
+					--warn-text: #fcd34d;
+					--backdrop: rgba(4, 8, 16, 0.72);
+				}
+
+				html[data-theme="light"] {
+					color-scheme: light;
+					--bg: #f3f6fb;
+					--bg-glow-1: rgba(34, 211, 238, 0.12);
+					--bg-glow-2: rgba(124, 58, 237, 0.08);
+					--surface: #ffffff;
+					--surface-hover: #f8fafd;
+					--surface-input: #f8fafc;
+					--border: #e2e8f0;
+					--border-strong: #cbd5e1;
+					--text: #0f172a;
+					--text-muted: #64748b;
+					--code-bg: #eef2ff;
+					--code-text: #1d4ed8;
+					--shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+					--accent-glow: 0 6px 18px rgba(59, 130, 246, 0.28);
+					--danger: #dc2626;
+					--danger-bg: #fee2e2;
+					--danger-text: #b91c1c;
+					--success-bg: #dcfce7;
+					--success-text: #166534;
+					--info-bg: #e0f2fe;
+					--info-text: #0369a1;
+					--purple-bg: #ede9fe;
+					--purple-text: #6d28d9;
+					--warn-bg: #fef3c7;
+					--warn-text: #92400e;
+					--backdrop: rgba(15, 23, 42, 0.45);
+				}
+
+				*, *::before, *::after { box-sizing: border-box; }
+
+				body {
+					margin: 0;
+					min-height: 100vh;
+					background:
+						radial-gradient(circle at 12% 0%, var(--bg-glow-1), transparent 38%),
+						radial-gradient(circle at 88% 8%, var(--bg-glow-2), transparent 36%),
+						var(--bg);
+					color: var(--text);
+					transition: background-color 0.2s ease, color 0.2s ease;
+				}
+
+				.container {
+					max-width: 1080px;
+					margin: 0 auto;
+					padding: 1.5rem 1.25rem 3rem;
+				}
+
+				header {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					gap: 1rem;
+					flex-wrap: wrap;
+					margin-bottom: 1.5rem;
+					padding: 0.85rem 1.15rem;
+					background: var(--surface);
+					border: 1px solid var(--border);
+					border-radius: var(--radius-lg);
+					box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+				}
+
+				.brand {
+					display: flex;
+					align-items: center;
+					gap: 0.8rem;
+					text-decoration: none;
+					color: var(--text);
+				}
+
+				.brand img {
+					width: 40px;
+					height: 40px;
+					border-radius: 10px;
+					border: 1px solid var(--border-strong);
+					box-shadow: var(--accent-glow);
+					object-fit: cover;
+				}
+
+				.brand-text {
+					display: flex;
+					flex-direction: column;
+					line-height: 1.15;
+				}
+
+				.brand-title {
+					font-weight: 700;
+					font-size: 1.08rem;
+					letter-spacing: -0.01em;
+				}
+
+				.brand-sub {
+					font-size: 0.76rem;
+					color: var(--text-muted);
+				}
+
+				.theme-switcher {
+					display: inline-flex;
+					align-items: center;
+					gap: 0.15rem;
+					padding: 0.2rem;
+					background: var(--surface-input);
+					border: 1px solid var(--border);
+					border-radius: 999px;
+				}
+
+				.theme-btn {
+					border: none;
+					background: transparent;
+					color: var(--text-muted);
+					padding: 0.32rem 0.65rem;
+					border-radius: 999px;
+					font-size: 0.78rem;
+					font-weight: 500;
+					cursor: pointer;
+					transition: all 0.15s ease;
+				}
+
+				.theme-btn:hover { color: var(--text); }
+
+				html[data-theme-pref="light"] .theme-btn[data-set-theme="light"],
+				html[data-theme-pref="dark"] .theme-btn[data-set-theme="dark"],
+				html[data-theme-pref="system"] .theme-btn[data-set-theme="system"] {
+					background: var(--accent-gradient);
+					color: #ffffff;
+					box-shadow: var(--accent-glow);
+				}
+
+				section, .card {
+					background: var(--surface);
+					border: 1px solid var(--border);
+					border-radius: var(--radius-lg);
+					padding: 1.25rem 1.35rem;
+					margin-bottom: 1.25rem;
+				}
+
+				.section-head {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					gap: 0.75rem;
+					flex-wrap: wrap;
+					margin-bottom: 0.85rem;
+				}
+
+				h2 {
+					margin: 0;
+					font-size: 1.05rem;
+					font-weight: 600;
+					letter-spacing: -0.01em;
+				}
+
+				h3 {
+					font-size: 0.86rem;
+					text-transform: uppercase;
+					letter-spacing: 0.04em;
+					color: var(--text-muted);
+					margin: 1.15rem 0 0.55rem;
+				}
+
+				.table-wrap { overflow-x: auto; }
+
+				table {
+					width: 100%;
+					border-collapse: collapse;
+				}
+
+				th, td {
+					text-align: left;
+					padding: 0.72rem 0.65rem;
+					border-bottom: 1px solid var(--border);
+					font-size: 0.88rem;
+					vertical-align: middle;
+				}
+
+				th {
+					font-size: 0.74rem;
+					font-weight: 600;
+					text-transform: uppercase;
+					letter-spacing: 0.05em;
+					color: var(--text-muted);
+					background: var(--surface-input);
+				}
+
+				tbody tr { transition: background-color 0.12s ease; }
+				tbody tr:hover { background: var(--surface-hover); }
+				tbody tr:last-child td { border-bottom: none; }
+
+				code {
+					font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+					font-size: 0.82rem;
+					background: var(--code-bg);
+					color: var(--code-text);
+					padding: 0.16rem 0.42rem;
+					border-radius: 6px;
+					border: 1px solid var(--border);
+				}
+
+				.grid {
+					display: grid;
+					grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+					gap: 0.8rem;
+				}
+
+				label {
+					display: flex;
+					flex-direction: column;
+					font-size: 0.82rem;
+					font-weight: 500;
+					gap: 0.3rem;
+					color: var(--text-muted);
+				}
+
+				.check-label {
+					flex-direction: row;
+					align-items: center;
+					gap: 0.5rem;
+					color: var(--text);
+					padding-top: 1.15rem;
+					cursor: pointer;
+				}
+
+				.check-label input[type="checkbox"] {
+					width: 16px;
+					height: 16px;
+					accent-color: var(--accent-mid);
+				}
+
+				input[type="text"],
+				input[type="url"],
+				input[type="number"],
+				select,
+				textarea {
+					width: 100%;
+					padding: 0.52rem 0.7rem;
+					border: 1px solid var(--border-strong);
+					border-radius: var(--radius-sm);
+					background: var(--surface-input);
+					color: var(--text);
+					font: inherit;
+					font-size: 0.88rem;
+					transition: border-color 0.15s ease, box-shadow 0.15s ease;
+				}
+
+				input:focus, select:focus, textarea:focus {
+					outline: none;
+					border-color: var(--accent-start);
+					box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+				}
+
+				textarea {
+					min-height: 76px;
+					resize: vertical;
+					font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+					font-size: 0.82rem;
+				}
+
+				button, .btn {
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+					gap: 0.35rem;
+					padding: 0.5rem 0.9rem;
+					border: 1px solid transparent;
+					border-radius: var(--radius-sm);
+					background: var(--accent-gradient);
+					color: #ffffff;
+					cursor: pointer;
+					font: inherit;
+					font-size: 0.83rem;
+					font-weight: 600;
+					text-decoration: none;
+					transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+					white-space: nowrap;
+				}
+
+				button:hover, .btn:hover {
+					box-shadow: var(--accent-glow);
+					transform: translateY(-1px);
+				}
+
+				.btn-sec {
+					background: var(--surface-input);
+					color: var(--text);
+					border-color: var(--border-strong);
+				}
+
+				.btn-sec:hover {
+					background: var(--surface-hover);
+					box-shadow: none;
+					border-color: var(--accent-start);
+				}
+
+				.btn-danger {
+					background: var(--danger-bg);
+					color: var(--danger-text);
+					border-color: rgba(239, 68, 68, 0.35);
+				}
+
+				.btn-danger:hover {
+					background: var(--danger);
+					color: #ffffff;
+					border-color: var(--danger);
+					box-shadow: 0 0 18px rgba(239, 68, 68, 0.32);
+				}
+
+				.btn-sm {
+					padding: 0.34rem 0.65rem;
+					font-size: 0.78rem;
+				}
+
+				.acoes {
+					display: flex;
+					gap: 0.4rem;
+					flex-wrap: wrap;
+					align-items: center;
+				}
+
+				.badge {
+					display: inline-flex;
+					align-items: center;
+					padding: 0.18rem 0.55rem;
+					border-radius: 999px;
+					font-size: 0.74rem;
+					font-weight: 600;
+					background: var(--surface-input);
+					color: var(--text-muted);
+					border: 1px solid var(--border);
+				}
+
+				.badge-ativo { background: var(--success-bg); color: var(--success-text); border-color: transparent; }
+				.badge-inativo { background: var(--danger-bg); color: var(--danger-text); border-color: transparent; }
+				.badge-hibrido { background: var(--purple-bg); color: var(--purple-text); border-color: transparent; }
+				.badge-mock { background: var(--info-bg); color: var(--info-text); border-color: transparent; }
+				.badge-real { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
+
+				.erro {
+					padding: 0.55rem 0.75rem;
+					border-radius: var(--radius-sm);
+					background: var(--danger-bg);
+					color: var(--danger-text);
+					font-size: 0.84rem;
+					margin: 0 0 0.85rem;
+					border: 1px solid rgba(239, 68, 68, 0.3);
+				}
+
+				.ok {
+					color: var(--success-text);
+					background: var(--success-bg);
+					padding: 0.28rem 0.65rem;
+					border-radius: 999px;
+					font-size: 0.78rem;
+					font-weight: 600;
+				}
+
+				.muted { color: var(--text-muted); font-size: 0.84rem; }
+
+				.back-link {
+					display: inline-flex;
+					align-items: center;
+					gap: 0.35rem;
+					color: var(--text-muted);
+					text-decoration: none;
+					font-size: 0.86rem;
+					font-weight: 500;
+					margin-bottom: 0.9rem;
+				}
+
+				.back-link:hover { color: var(--accent-start); }
+
+				.empty-state {
+					text-align: center;
+					padding: 2.25rem 1rem;
+					color: var(--text-muted);
+					border: 1px dashed var(--border-strong);
+					border-radius: var(--radius-md);
+				}
+
+				dialog {
+					padding: 0;
+					border: 1px solid var(--border-strong);
+					border-radius: var(--radius-lg);
+					background: var(--surface);
+					color: var(--text);
+					box-shadow: var(--shadow);
+					width: min(760px, calc(100vw - 2rem));
+					max-height: calc(100vh - 2.5rem);
+					overflow: hidden;
+				}
+
+				dialog#modal-confirm {
+					width: min(440px, calc(100vw - 2rem));
+				}
+
+				dialog::backdrop {
+					background: var(--backdrop);
+					backdrop-filter: blur(4px);
+				}
+
+				dialog[open] {
+					animation: modalIn 0.16s ease-out;
+				}
+
+				@keyframes modalIn {
+					from { opacity: 0; transform: translateY(8px) scale(0.985); }
+					to { opacity: 1; transform: translateY(0) scale(1); }
+				}
+
+				.modal-header {
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					padding: 1rem 1.3rem;
+					border-bottom: 1px solid var(--border);
+				}
+
+				.modal-close {
+					background: transparent;
+					color: var(--text-muted);
+					border: 1px solid transparent;
+					width: 32px;
+					height: 32px;
+					padding: 0;
+					font-size: 1.25rem;
+					line-height: 1;
+				}
+
+				.modal-close:hover {
+					background: var(--surface-hover);
+					color: var(--text);
+					box-shadow: none;
+					transform: none;
+				}
+
+				.modal-body {
+					padding: 1.2rem 1.3rem;
+					overflow-y: auto;
+					max-height: calc(100vh - 7rem);
+				}
+
+				.modal-footer {
+					display: flex;
+					justify-content: flex-end;
+					gap: 0.5rem;
+					margin-top: 1.25rem;
+					padding-top: 0.9rem;
+					border-top: 1px solid var(--border);
+				}
+
+				.config-bar {
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					gap: 1rem;
+					flex-wrap: wrap;
+				}
+
+				.config-form {
+					display: flex;
+					align-items: center;
+					gap: 0.65rem;
+					flex-wrap: wrap;
+				}
+
+				.config-form select {
+					width: auto;
+					min-width: 140px;
+				}
+
+				@media (max-width: 640px) {
+					.container { padding: 1rem 0.75rem 2rem; }
+					header { padding: 0.75rem 0.9rem; }
+					section { padding: 1rem; }
+				}
 			</style>
 		</head>
 		<body>
-			<header>
-				<a href="/">Mock Proxy Service</a>
-				<span class="muted">Painel de Configuração</span>
-			</header>
-			{ children... }
+			<div class="container">
+				<header>
+					<a class="brand" href="/">
+						<img src="/ui/static/logo.jpg" alt="Simples Apps"/>
+						<div class="brand-text">
+							<span class="brand-title">Mock Proxy Service</span>
+							<span class="brand-sub">Simples Apps · Painel de Configuração</span>
+						</div>
+					</a>
+					<div class="theme-switcher" role="group" aria-label="Selecionar tema">
+						<button type="button" class="theme-btn" data-set-theme="light" onclick="window.mpsSetTheme('light')">Claro</button>
+						<button type="button" class="theme-btn" data-set-theme="dark" onclick="window.mpsSetTheme('dark')">Escuro</button>
+						<button type="button" class="theme-btn" data-set-theme="system" onclick="window.mpsSetTheme('system')">Sistema</button>
+					</div>
+				</header>
+				{ children... }
+			</div>
+
+			<dialog id="modal-form" onclick="if(event.target === this) this.close()">
+				<div id="modal-form-body"></div>
+			</dialog>
+
+			<dialog id="modal-confirm" onclick="if(event.target === this) this.close()">
+				<div class="modal-header">
+					<h2>Confirmar remoção</h2>
+					<button type="button" class="modal-close" onclick="document.getElementById('modal-confirm').close()" aria-label="Fechar">×</button>
+				</div>
+				<div class="modal-body">
+					<p id="modal-confirm-msg" style="margin:0;"></p>
+					<div class="modal-footer">
+						<button type="button" class="btn-sec" onclick="document.getElementById('modal-confirm').close()">Cancelar</button>
+						<button type="button" class="btn-danger" id="modal-confirm-btn">Remover</button>
+					</div>
+				</div>
+			</dialog>
+
+			<script>
+				(function () {
+					function applyTheme(pref) {
+						var resolved = pref === "system"
+							? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+							: pref;
+						document.documentElement.setAttribute("data-theme", resolved);
+						document.documentElement.setAttribute("data-theme-pref", pref);
+					}
+
+					window.mpsSetTheme = function (pref) {
+						localStorage.setItem("mps-theme", pref);
+						applyTheme(pref);
+					};
+
+					window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+						if ((localStorage.getItem("mps-theme") || "system") === "system") {
+							applyTheme("system");
+						}
+					});
+
+					window.mpsAbrirModal = function () {
+						var dlg = document.getElementById("modal-form");
+						if (dlg && !dlg.open) dlg.showModal();
+					};
+
+					window.mpsFecharModal = function () {
+						var dlg = document.getElementById("modal-form");
+						if (dlg && dlg.open) dlg.close();
+					};
+
+					window.mpsConfirmarRemocao = function (url, target, mensagem) {
+						var dlg = document.getElementById("modal-confirm");
+						var msgEl = document.getElementById("modal-confirm-msg");
+						var btn = document.getElementById("modal-confirm-btn");
+						msgEl.textContent = mensagem;
+						btn.onclick = function () {
+							htmx.ajax("DELETE", url, { target: target, swap: "innerHTML" });
+							dlg.close();
+						};
+						dlg.showModal();
+					};
+
+					document.body.addEventListener("fecharModal", function () {
+						window.mpsFecharModal();
+					});
+				})();
+			</script>
 		</body>
 	</html>
 }
@@ -67,7 +650,8 @@ templ LayoutBase(titulo string) {
 templ PaginaInicial() {
 	@LayoutBase("Início") {
 		<section>
-			<p>Serviço no ar.</p>
+			<h2>Serviço no ar</h2>
+			<p class="muted" style="margin-bottom:0;">Mock Proxy Service iniciado com sucesso.</p>
 		</section>
 	}
 }
@@ -76,196 +660,239 @@ templ PaginaDashboard(modoGlobal nucleo.Modo, integracoes []IntegracaoView) {
 	@LayoutBase("Integrações") {
 		@SecaoConfiguracaoGlobal(modoGlobal, "")
 		<section>
-			<h2>Integrações cadastradas</h2>
+			<div class="section-head">
+				<div>
+					<h2>Integrações cadastradas</h2>
+					<span class="muted">Gerencie APIs externas, Circuit Breaker e Mock Padrão.</span>
+				</div>
+				<button
+					type="button"
+					hx-get="/ui/integracoes/novo"
+					hx-target="#modal-form-body"
+					hx-swap="innerHTML"
+					hx-on::after-request="if(event.detail.successful) window.mpsAbrirModal()"
+				>+ Nova Integração</button>
+			</div>
 			<div id="lista-integracoes">
 				@ListaIntegracoes(integracoes)
 			</div>
-		</section>
-		<section id="form-integracao-container">
-			@FormularioIntegracao(IntegracaoView{MockStatus: 503}, false, "")
 		</section>
 	}
 }
 
 templ SecaoConfiguracaoGlobal(modo nucleo.Modo, aviso string) {
 	<section id="secao-config-global">
-		<h2>Configuração Global</h2>
-		<form
-			hx-put="/ui/configuracao"
-			hx-target="#secao-config-global"
-			hx-swap="outerHTML"
-			style="display:flex; gap:0.75rem; align-items:flex-end; flex-wrap:wrap;"
-		>
-			<label>
-				Modo padrão
-				<select name="modo" hx-put="/ui/configuracao" hx-target="#secao-config-global" hx-swap="outerHTML" hx-include="closest form">
+		<div class="config-bar">
+			<div>
+				<h2>Configuração Global</h2>
+				<span class="muted">Define o Modo padrão quando a Integração não sobrescreve.</span>
+			</div>
+			<form
+				class="config-form"
+				hx-put="/ui/configuracao"
+				hx-target="#secao-config-global"
+				hx-swap="outerHTML"
+			>
+				<select
+					name="modo"
+					aria-label="Modo global"
+					hx-put="/ui/configuracao"
+					hx-target="#secao-config-global"
+					hx-swap="outerHTML"
+					hx-include="closest form"
+				>
 					<option value="real" selected?={ modo == nucleo.ModoReal }>real</option>
 					<option value="mock" selected?={ modo == nucleo.ModoMock }>mock</option>
 					<option value="hibrido" selected?={ modo == nucleo.ModoHibrido }>hibrido</option>
 				</select>
-			</label>
-			<button type="submit">Salvar</button>
-			if aviso != "" {
-				<span class="ok">{ aviso }</span>
-			}
-		</form>
+				<button type="submit" class="btn-sec">Salvar</button>
+				if aviso != "" {
+					<span class="ok">{ aviso }</span>
+				}
+			</form>
+		</div>
 	</section>
 }
 
 templ ListaIntegracoes(integracoes []IntegracaoView) {
 	if len(integracoes) == 0 {
-		<p class="muted">Nenhuma integração cadastrada ainda.</p>
+		<div class="empty-state">
+			<p style="margin:0 0 0.75rem;">Nenhuma integração cadastrada ainda.</p>
+			<button
+				type="button"
+				hx-get="/ui/integracoes/novo"
+				hx-target="#modal-form-body"
+				hx-swap="innerHTML"
+				hx-on::after-request="if(event.detail.successful) window.mpsAbrirModal()"
+			>Cadastrar primeira Integração</button>
+		</div>
 	} else {
-		<table>
-			<thead>
-				<tr>
-					<th>Chave</th>
-					<th>URL Base</th>
-					<th>Modo</th>
-					<th>Circuit Breaker</th>
-					<th>Mock Padrão</th>
-					<th>Ações</th>
-				</tr>
-			</thead>
-			<tbody>
-				for _, it := range integracoes {
+		<div class="table-wrap">
+			<table>
+				<thead>
 					<tr>
-						<td><code>{ it.Chave }</code></td>
-						<td>{ it.URLBase }</td>
-						<td>
-							if it.Modo == "" {
-								<span class="badge">global</span>
-							} else {
-								<span class="badge">{ it.Modo }</span>
-							}
-						</td>
-						<td>
-							if it.LimiarFalhas > 0 {
-								{ fmt.Sprintf("%d falhas / %ds (rec. %ds)", it.LimiarFalhas, it.JanelaSegundos, it.TempoRecSegs) }
-							} else {
-								<span class="muted">—</span>
-							}
-						</td>
-						<td>
-							if it.TemMockPadrao {
-								{ fmt.Sprintf("HTTP %d", it.MockStatus) }
-							} else {
-								<span class="muted">não</span>
-							}
-						</td>
-						<td class="acoes">
-							<a class="btn btn-sec" href={ templ.SafeURL(fmt.Sprintf("/ui/integracoes/%d", it.ID)) }>Regras Mock</a>
-							<button
-								class="btn btn-sec"
-								hx-get={ fmt.Sprintf("/ui/integracoes/%d/editar", it.ID) }
-								hx-target="#form-integracao-container"
-								hx-swap="innerHTML"
-							>Editar</button>
-							<button
-								class="btn btn-danger"
-								hx-delete={ fmt.Sprintf("/ui/integracoes/%d", it.ID) }
-								hx-target="#lista-integracoes"
-								hx-swap="innerHTML"
-								hx-confirm={ fmt.Sprintf("Remover a integração '%s'?", it.Chave) }
-							>Remover</button>
-						</td>
+						<th>Chave</th>
+						<th>URL Base</th>
+						<th>Modo</th>
+						<th>Circuit Breaker</th>
+						<th>Mock Padrão</th>
+						<th>Ações</th>
 					</tr>
-				}
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					for _, it := range integracoes {
+						<tr>
+							<td><code>{ it.Chave }</code></td>
+							<td class="muted">{ it.URLBase }</td>
+							<td>
+								if it.Modo == "" {
+									<span class="badge">global</span>
+								} else {
+									<span class={ "badge " + classeBadgeModo(it.Modo) }>{ it.Modo }</span>
+								}
+							</td>
+							<td>
+								if it.LimiarFalhas > 0 {
+									<span class="muted">{ fmt.Sprintf("%d falhas / %ds (rec. %ds)", it.LimiarFalhas, it.JanelaSegundos, it.TempoRecSegs) }</span>
+								} else {
+									<span class="muted">—</span>
+								}
+							</td>
+							<td>
+								if it.TemMockPadrao {
+									<span class="badge badge-mock">{ fmt.Sprintf("HTTP %d", it.MockStatus) }</span>
+								} else {
+									<span class="muted">não</span>
+								}
+							</td>
+							<td>
+								<div class="acoes">
+									<a class="btn btn-sec btn-sm" href={ templ.SafeURL(fmt.Sprintf("/ui/integracoes/%d", it.ID)) }>Regras Mock</a>
+									<button
+										type="button"
+										class="btn-sec btn-sm"
+										hx-get={ fmt.Sprintf("/ui/integracoes/%d/editar", it.ID) }
+										hx-target="#modal-form-body"
+										hx-swap="innerHTML"
+										hx-on::after-request="if(event.detail.successful) window.mpsAbrirModal()"
+									>Editar</button>
+									<button
+										type="button"
+										class="btn-danger btn-sm"
+										data-url={ fmt.Sprintf("/ui/integracoes/%d", it.ID) }
+										data-msg={ fmt.Sprintf("Remover a integração '%s' e todas as suas Regras Mock?", it.Chave) }
+										onclick="window.mpsConfirmarRemocao(this.dataset.url, '#lista-integracoes', this.dataset.msg)"
+									>Remover</button>
+								</div>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
 	}
 }
 
 templ FormularioIntegracao(it IntegracaoView, editando bool, erroMsg string) {
-	if editando {
-		<h2>Editar Integração: <code>{ it.Chave }</code></h2>
-	} else {
-		<h2>Nova Integração</h2>
-	}
-	if erroMsg != "" {
-		<p class="erro">{ erroMsg }</p>
-	}
-	<form
+	<div class="modal-header">
 		if editando {
-			hx-put={ fmt.Sprintf("/ui/integracoes/%d", it.ID) }
+			<h2>Editar Integração: <code>{ it.Chave }</code></h2>
 		} else {
-			hx-post="/ui/integracoes"
+			<h2>Nova Integração</h2>
 		}
-		hx-target="#lista-integracoes"
-		hx-swap="innerHTML"
-		hx-on::after-request="if(event.detail.successful && !event.target.dataset.editando) event.target.reset()"
-		data-editando={ fmt.Sprintf("%t", editando) }
-	>
-		<div class="grid">
-			if !editando {
-				<label>
-					Chave *
-					<input type="text" name="chave" value={ it.Chave } placeholder="pagamentos" required/>
-				</label>
-			}
-			<label>
-				URL Base *
-				<input type="url" name="url_base" value={ it.URLBase } placeholder="https://api.exemplo.com" required/>
-			</label>
-			<label>
-				Modo (opcional)
-				<select name="modo">
-					<option value="" selected?={ it.Modo == "" }>usar global</option>
-					<option value="real" selected?={ it.Modo == "real" }>real</option>
-					<option value="mock" selected?={ it.Modo == "mock" }>mock</option>
-					<option value="hibrido" selected?={ it.Modo == "hibrido" }>hibrido</option>
-				</select>
-			</label>
-		</div>
-		<h3 style="font-size:0.95rem; margin:1rem 0 0.5rem;">Circuit Breaker (opcional)</h3>
-		<div class="grid">
-			<label>
-				Limiar de falhas
-				<input type="number" name="limiar_falhas" min="0" value={ intOuVazio(it.LimiarFalhas) }/>
-			</label>
-			<label>
-				Janela (segundos)
-				<input type="number" name="janela_segundos" min="0" value={ intOuVazio(it.JanelaSegundos) }/>
-			</label>
-			<label>
-				Recuperação (segundos)
-				<input type="number" name="tempo_recuperacao_segundos" min="0" value={ intOuVazio(it.TempoRecSegs) }/>
-			</label>
-		</div>
-		<h3 style="font-size:0.95rem; margin:1rem 0 0.5rem;">Mock Padrão (opcional)</h3>
-		<div class="grid">
-			<label style="flex-direction:row; align-items:center; gap:0.5rem; margin-top:1rem;">
-				<input type="checkbox" name="tem_mock_padrao" checked?={ it.TemMockPadrao }/>
-				Ativar Mock Padrão
-			</label>
-			<label>
-				Status HTTP
-				<input type="number" name="mock_status" value={ intOuPadrao(it.MockStatus, 503) }/>
-			</label>
-			<label>
-				Latência (ms)
-				<input type="number" name="mock_latencia_ms" min="0" value={ intOuVazio(it.MockLatenciaMs) }/>
-			</label>
-		</div>
-		<label style="margin-top:0.5rem;">
-			Body do Mock Padrão
-			<textarea name="mock_body" placeholder={ `{"erro":"serviço indisponível"}` }>{ it.MockBody }</textarea>
-		</label>
-		<div class="acoes" style="margin-top:0.75rem;">
+		<button type="button" class="modal-close" onclick="window.mpsFecharModal()" aria-label="Fechar">×</button>
+	</div>
+	<div class="modal-body">
+		if erroMsg != "" {
+			<p class="erro">{ erroMsg }</p>
+		}
+		<form
 			if editando {
-				<button type="submit">Atualizar Integração</button>
-				<button
-					type="button"
-					class="btn-sec"
-					hx-get="/ui/integracoes/novo"
-					hx-target="#form-integracao-container"
-					hx-swap="innerHTML"
-				>Cancelar</button>
+				hx-put={ fmt.Sprintf("/ui/integracoes/%d", it.ID) }
 			} else {
-				<button type="submit">Cadastrar Integração</button>
+				hx-post="/ui/integracoes"
 			}
-		</div>
-	</form>
+			hx-target="#lista-integracoes"
+			hx-swap="innerHTML"
+		>
+			<div class="grid">
+				if !editando {
+					<label>
+						Chave *
+						<input type="text" name="chave" value={ it.Chave } placeholder="pagamentos" required/>
+					</label>
+				}
+				<label>
+					URL Base *
+					<input type="url" name="url_base" value={ it.URLBase } placeholder="https://api.exemplo.com" required/>
+				</label>
+				<label>
+					Modo (opcional)
+					<select name="modo">
+						<option value="" selected?={ it.Modo == "" }>usar global</option>
+						<option value="real" selected?={ it.Modo == "real" }>real</option>
+						<option value="mock" selected?={ it.Modo == "mock" }>mock</option>
+						<option value="hibrido" selected?={ it.Modo == "hibrido" }>hibrido</option>
+					</select>
+				</label>
+			</div>
+			<h3>Circuit Breaker (opcional)</h3>
+			<div class="grid">
+				<label>
+					Limiar de falhas
+					<input type="number" name="limiar_falhas" min="0" value={ intOuVazio(it.LimiarFalhas) }/>
+				</label>
+				<label>
+					Janela (segundos)
+					<input type="number" name="janela_segundos" min="0" value={ intOuVazio(it.JanelaSegundos) }/>
+				</label>
+				<label>
+					Recuperação (segundos)
+					<input type="number" name="tempo_recuperacao_segundos" min="0" value={ intOuVazio(it.TempoRecSegs) }/>
+				</label>
+			</div>
+			<h3>Mock Padrão (opcional)</h3>
+			<div class="grid">
+				<label class="check-label">
+					<input type="checkbox" name="tem_mock_padrao" checked?={ it.TemMockPadrao }/>
+					Ativar Mock Padrão
+				</label>
+				<label>
+					Status HTTP
+					<input type="number" name="mock_status" value={ intOuPadrao(it.MockStatus, 503) }/>
+				</label>
+				<label>
+					Latência (ms)
+					<input type="number" name="mock_latencia_ms" min="0" value={ intOuVazio(it.MockLatenciaMs) }/>
+				</label>
+			</div>
+			<label style="margin-top:0.75rem;">
+				Body do Mock Padrão
+				<textarea name="mock_body" placeholder={ `{"erro":"serviço indisponível"}` }>{ it.MockBody }</textarea>
+			</label>
+			<div class="modal-footer">
+				<button type="button" class="btn-sec" onclick="window.mpsFecharModal()">Cancelar</button>
+				if editando {
+					<button type="submit">Atualizar Integração</button>
+				} else {
+					<button type="submit">Cadastrar Integração</button>
+				}
+			</div>
+		</form>
+	</div>
+}
+
+func classeBadgeModo(modo string) string {
+	switch modo {
+	case "real":
+		return "badge-real"
+	case "mock":
+		return "badge-mock"
+	case "hibrido":
+		return "badge-hibrido"
+	default:
+		return ""
+	}
 }
 
 func intOuVazio(v int) string {
