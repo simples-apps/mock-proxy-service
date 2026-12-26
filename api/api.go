@@ -3,14 +3,18 @@
 package api
 
 import (
+	"net/http"
+	"time"
+
 	"github.com/gofiber/fiber/v3"
 	"github.com/simples-apps/mock-proxy-service/infraestrutura/ent"
 	"github.com/simples-apps/mock-proxy-service/nucleo"
 )
 
 type servidorAPI struct {
-	cliente *ent.Client
-	cb      *nucleo.GerenciadorCircuitBreaker
+	cliente    *ent.Client
+	cb         *nucleo.GerenciadorCircuitBreaker
+	httpClient *http.Client
 }
 
 // NovoServidor cria uma instância do servidor Fiber sem cliente de banco.
@@ -27,13 +31,19 @@ func NovoServidorComCliente(cliente *ent.Client) *fiber.App {
 	return servidor
 }
 
-// RegistrarRotas registra as rotas da API de configuração no servidor Fiber.
+// RegistrarRotas registra as rotas da API de configuração e do proxy no servidor Fiber.
 func RegistrarRotas(servidor *fiber.App, cliente *ent.Client) {
-	s := &servidorAPI{
-		cliente: cliente,
-		cb:      nucleo.NovoGerenciadorCircuitBreaker(),
-	}
+	s := novoServidorAPI(cliente)
 	s.registrarRotasConfiguracao(servidor)
+	s.registrarRotasProxy(servidor)
+}
+
+func novoServidorAPI(cliente *ent.Client) *servidorAPI {
+	return &servidorAPI{
+		cliente:    cliente,
+		cb:         nucleo.NovoGerenciadorCircuitBreaker(),
+		httpClient: &http.Client{Timeout: 30 * time.Second},
+	}
 }
 
 // RegistrarRotaRaiz registra um handler de health check em GET /.
