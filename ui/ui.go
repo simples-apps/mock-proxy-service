@@ -42,6 +42,8 @@ func RegistrarRotasComCliente(app *fiber.App, cliente *ent.Client) {
 	app.Get("/ui/integracoes/:id/editar", s.formEditarIntegracao)
 	app.Put("/ui/integracoes/:id", s.atualizarIntegracao)
 	app.Delete("/ui/integracoes/:id", s.removerIntegracao)
+
+	s.registrarRotasRegrasMock(app)
 }
 
 func render(c fiber.Ctx, comp templ.Component) error {

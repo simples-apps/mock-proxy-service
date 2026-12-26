@@ -1,0 +1,220 @@
+package ui
+
+import "fmt"
+
+// RegraMockView representa os dados de exibição de uma Regra Mock na UI.
+type RegraMockView struct {
+	ID              int
+	IntegracaoID    int
+	Nome            string
+	Ativo           bool
+	CriterioMetodo  string
+	CriterioPath    string
+	CriterioHeaders string
+	CriterioBody    string
+	RespStatus      int
+	RespHeaders     string
+	RespBody        string
+	RespLatenciaMs  int
+}
+
+templ PaginaRegrasMock(it IntegracaoView, regras []RegraMockView) {
+	@LayoutBase(fmt.Sprintf("Regras Mock: %s", it.Chave)) {
+		<p style="margin-top:0;">
+			<a href="/">← Voltar para Integrações</a>
+		</p>
+		<section>
+			<h2>Integração: <code>{ it.Chave }</code></h2>
+			<p class="muted">
+				URL Base: <code>{ it.URLBase }</code>
+				&nbsp;|&nbsp;
+				Modo:
+				if it.Modo == "" {
+					<span class="badge">global</span>
+				} else {
+					<span class="badge">{ it.Modo }</span>
+				}
+			</p>
+		</section>
+		<section>
+			<h2>Regras Mock</h2>
+			<div id="lista-regras">
+				@ListaRegrasMock(it.ID, regras)
+			</div>
+		</section>
+		<section id="form-regra-container">
+			@FormularioRegraMock(RegraMockView{IntegracaoID: it.ID, Ativo: true, RespStatus: 200}, false, "")
+		</section>
+	}
+}
+
+templ ListaRegrasMock(integracaoID int, regras []RegraMockView) {
+	if len(regras) == 0 {
+		<p class="muted">Nenhuma regra mock cadastrada para esta integração.</p>
+	} else {
+		<table>
+			<thead>
+				<tr>
+					<th>Nome</th>
+					<th>Status</th>
+					<th>Critérios</th>
+					<th>Resposta</th>
+					<th>Ações</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, r := range regras {
+					<tr>
+						<td>{ r.Nome }</td>
+						<td>
+							if r.Ativo {
+								<span class="badge badge-ativo">ativa</span>
+							} else {
+								<span class="badge badge-inativo">inativa</span>
+							}
+						</td>
+						<td>
+							if r.CriterioMetodo != "" || r.CriterioPath != "" {
+								<code>{ fmt.Sprintf("%s %s", r.CriterioMetodo, r.CriterioPath) }</code>
+							} else {
+								<span class="muted">qualquer requisição</span>
+							}
+						</td>
+						<td>
+							{ fmt.Sprintf("HTTP %d", r.RespStatus) }
+							if r.RespLatenciaMs > 0 {
+								<span class="muted"> ({ fmt.Sprintf("%dms", r.RespLatenciaMs) })</span>
+							}
+						</td>
+						<td class="acoes">
+							if r.Ativo {
+								<button
+									class="btn btn-sec"
+									hx-patch={ fmt.Sprintf("/ui/integracoes/%d/regras-mock/%d/desativar", integracaoID, r.ID) }
+									hx-target="#lista-regras"
+									hx-swap="innerHTML"
+								>Desativar</button>
+							} else {
+								<button
+									class="btn btn-sec"
+									hx-patch={ fmt.Sprintf("/ui/integracoes/%d/regras-mock/%d/ativar", integracaoID, r.ID) }
+									hx-target="#lista-regras"
+									hx-swap="innerHTML"
+								>Ativar</button>
+							}
+							<button
+								class="btn btn-sec"
+								hx-get={ fmt.Sprintf("/ui/integracoes/%d/regras-mock/%d/editar", integracaoID, r.ID) }
+								hx-target="#form-regra-container"
+								hx-swap="innerHTML"
+							>Editar</button>
+							<button
+								class="btn btn-danger"
+								hx-delete={ fmt.Sprintf("/ui/integracoes/%d/regras-mock/%d", integracaoID, r.ID) }
+								hx-target="#lista-regras"
+								hx-swap="innerHTML"
+								hx-confirm={ fmt.Sprintf("Remover a regra '%s'?", r.Nome) }
+							>Remover</button>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	}
+}
+
+templ FormularioRegraMock(r RegraMockView, editando bool, erroMsg string) {
+	if editando {
+		<h2>Editar Regra Mock: { r.Nome }</h2>
+	} else {
+		<h2>Nova Regra Mock</h2>
+	}
+	if erroMsg != "" {
+		<p class="erro">{ erroMsg }</p>
+	}
+	<form
+		if editando {
+			hx-put={ fmt.Sprintf("/ui/integracoes/%d/regras-mock/%d", r.IntegracaoID, r.ID) }
+		} else {
+			hx-post={ fmt.Sprintf("/ui/integracoes/%d/regras-mock", r.IntegracaoID) }
+		}
+		hx-target="#lista-regras"
+		hx-swap="innerHTML"
+		hx-on::after-request="if(event.detail.successful && !event.target.dataset.editando) event.target.reset()"
+		data-editando={ fmt.Sprintf("%t", editando) }
+	>
+		<div class="grid">
+			<label>
+				Nome *
+				<input type="text" name="nome" value={ r.Nome } placeholder="Pedido aprovado" required/>
+			</label>
+			<label style="flex-direction:row; align-items:center; gap:0.5rem; margin-top:1rem;">
+				<input type="checkbox" name="ativo" checked?={ r.Ativo }/>
+				Ativa
+			</label>
+		</div>
+		<h3 style="font-size:0.95rem; margin:1rem 0 0.5rem;">Critérios de Match (opcionais)</h3>
+		<div class="grid">
+			<label>
+				Método HTTP
+				<select name="criterio_metodo">
+					<option value="" selected?={ r.CriterioMetodo == "" }>qualquer</option>
+					<option value="GET" selected?={ r.CriterioMetodo == "GET" }>GET</option>
+					<option value="POST" selected?={ r.CriterioMetodo == "POST" }>POST</option>
+					<option value="PUT" selected?={ r.CriterioMetodo == "PUT" }>PUT</option>
+					<option value="PATCH" selected?={ r.CriterioMetodo == "PATCH" }>PATCH</option>
+					<option value="DELETE" selected?={ r.CriterioMetodo == "DELETE" }>DELETE</option>
+				</select>
+			</label>
+			<label>
+				Path (exato ou glob)
+				<input type="text" name="criterio_path" value={ r.CriterioPath } placeholder="/pedidos/*"/>
+			</label>
+		</div>
+		<div class="grid" style="margin-top:0.5rem;">
+			<label>
+				Headers (JSON)
+				<textarea name="criterio_headers" placeholder={ `{"X-Tenant":"acme"}` }>{ r.CriterioHeaders }</textarea>
+			</label>
+			<label>
+				Body JSONPath (JSON)
+				<textarea name="criterio_body" placeholder={ `{"$.cliente.tipo":"vip"}` }>{ r.CriterioBody }</textarea>
+			</label>
+		</div>
+		<h3 style="font-size:0.95rem; margin:1rem 0 0.5rem;">Resposta Mock</h3>
+		<div class="grid">
+			<label>
+				Status HTTP *
+				<input type="number" name="resp_status" value={ intOuPadrao(r.RespStatus, 200) } required/>
+			</label>
+			<label>
+				Latência (ms)
+				<input type="number" name="resp_latencia_ms" min="0" value={ intOuVazio(r.RespLatenciaMs) }/>
+			</label>
+		</div>
+		<div class="grid" style="margin-top:0.5rem;">
+			<label>
+				Headers da Resposta (JSON)
+				<textarea name="resp_headers" placeholder={ `{"Content-Type":"application/json"}` }>{ r.RespHeaders }</textarea>
+			</label>
+			<label>
+				Body da Resposta
+				<textarea name="resp_body" placeholder={ `{"status":"aprovado"}` }>{ r.RespBody }</textarea>
+			</label>
+		</div>
+		<div class="acoes" style="margin-top:0.75rem;">
+			if editando {
+				<button type="submit">Atualizar Regra</button>
+				<button
+					type="button"
+					class="btn-sec"
+					hx-get={ fmt.Sprintf("/ui/integracoes/%d/regras-mock/novo", r.IntegracaoID) }
+					hx-target="#form-regra-container"
+					hx-swap="innerHTML"
+				>Cancelar</button>
+			} else {
+				<button type="submit">Cadastrar Regra</button>
+			}
+		</div>
+	</form>
+}
