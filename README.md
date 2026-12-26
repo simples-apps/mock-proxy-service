@@ -2,6 +2,8 @@
 
 Serviço proxy em Go que orquestra requisições entre APIs com suporte a **Regras Mock** dinâmicas, **Circuit Breaker** por **Integração** e fallback automático para **Mock Padrão**.
 
+> **Tutorial interativo (GitHub Pages):** [simples-apps.github.io/mock-proxy-service](https://simples-apps.github.io/mock-proxy-service/) (fonte em [`docs/index.html`](docs/index.html))
+
 ## Visão geral
 
 O serviço recebe requisições em `/{chave}/{...endpoint}`, identifica a **Integração** pela **Chave** no path e delega a decisão ao **Integration Mock**:
