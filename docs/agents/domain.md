@@ -10,17 +10,22 @@ How the engineering skills should consume this repo's domain documentation when 
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
 
-## File structure
+## File structure (mock-proxy-service)
 
-Single-context repo (most repos):
+Single-context repo:
 
 ```
 /
 ├── GLOSSARY.md
-├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
-└── src/
+├── main.go                    # Entrypoint com flag --ui e bootstrap do cliente go-ent
+├── nucleo/                    # Domínio: Modo, Critério de Match, Regras Mock, Circuit Breaker
+├── api/                       # Servidor Go Fiber, API REST (/api/v1/*) e Proxy (/{chave}/*)
+├── infraestrutura/            # Persistência go-ent (SQLite local / PostgreSQL shared) e schemas
+├── ui/                        # Interface web Go Templ + HTMX (opcional via --ui)
+└── docs/
+    ├── adr/                   # Architecture Decision Records
+    ├── agents/                # Convenções para agentes
+    └── postman/               # Collection Postman do MVP
 ```
 
 Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
