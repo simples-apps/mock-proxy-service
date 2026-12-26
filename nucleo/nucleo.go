@@ -33,11 +33,46 @@ func ValidarModo(m Modo) bool {
 // ResolverModo retorna o modo efetivo de uma Integração.
 // Quando modoIntegracao é não nulo e válido, sobrescreve modoGlobal.
 func ResolverModo(modoGlobal Modo, modoIntegracao *Modo) Modo {
-	if modoIntegracao != nil && *modoIntegracao != "" {
+	if modoIntegracao != nil && ValidarModo(*modoIntegracao) {
 		return *modoIntegracao
 	}
 	return modoGlobal
 }
+
+// ValidarConfigCircuitBreaker valida os parâmetros do Circuit Breaker.
+func ValidarConfigCircuitBreaker(cfg *ConfigCircuitBreaker) error {
+	if cfg == nil {
+		return nil
+	}
+	if cfg.LimiarFalhas < 0 {
+		return erroValidacao("limiar_falhas não pode ser negativo")
+	}
+	if cfg.JanelaSegundos < 0 {
+		return erroValidacao("janela_segundos não pode ser negativo")
+	}
+	if cfg.TempoRecuperacaoSegundos < 0 {
+		return erroValidacao("tempo_recuperacao_segundos não pode ser negativo")
+	}
+	return nil
+}
+
+// ValidarRespostaMock valida uma Resposta Mock (status e latência).
+func ValidarRespostaMock(r *RespostaMock) error {
+	if r == nil {
+		return nil
+	}
+	if r.Status != 0 && (r.Status < 100 || r.Status > 599) {
+		return erroValidacao("status HTTP deve estar entre 100 e 599")
+	}
+	if r.LatenciaMs < 0 {
+		return erroValidacao("latencia_ms não pode ser negativo")
+	}
+	return nil
+}
+
+type erroValidacao string
+
+func (e erroValidacao) Error() string { return string(e) }
 
 // RespostaMock representa a resposta fictícia retornada por uma Regra Mock
 // ou pelo Mock Padrão de uma Integração.
@@ -329,7 +364,7 @@ const (
 	estadoHalfOpen
 )
 
-// CircuitBreaker mantém em memória o estado do disjuntor de uma Integração.
+// CircuitBreaker mantém em memória o estado do Circuit Breaker de uma Integração.
 type CircuitBreaker struct {
 	mu       sync.Mutex
 	config   ConfigCircuitBreaker

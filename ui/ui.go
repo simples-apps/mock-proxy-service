@@ -246,7 +246,9 @@ func (s *servidorUI) removerIntegracao(c fiber.Ctx) error {
 	}
 
 	ctx := c.Context()
-	_, _ = s.cliente.RegraMock.Delete().Where(regramock.HasIntegracaoWith(integracao.ID(id))).Exec(ctx)
+	if _, err := s.cliente.RegraMock.Delete().Where(regramock.HasIntegracaoWith(integracao.ID(id))).Exec(ctx); err != nil {
+		return c.Status(fiber.StatusInternalServerError).SendString(err.Error())
+	}
 	if err := s.cliente.Integracao.DeleteOneID(id).Exec(ctx); err != nil && !ent.IsNotFound(err) {
 		return c.Status(fiber.StatusInternalServerError).SendString(err.Error())
 	}

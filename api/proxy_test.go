@@ -220,7 +220,7 @@ func TestProxyModoHibridoECircuitBreaker(t *testing.T) {
 	}
 
 	// Integração SEM Mock Padrão -> não abre o circuito, continua encaminhando para real
-	_, err = cliente.Integracao.Create().
+	itSemPadrao, err := cliente.Integracao.Create().
 		SetChave("cb-sem-padrao").
 		SetURLBase(real.URL).
 		SetModo(modo).
@@ -236,5 +236,15 @@ func TestProxyModoHibridoECircuitBreaker(t *testing.T) {
 	fazerRequisicao(t, app, "GET", "/cb-sem-padrao/teste", nil)
 	if chamadasReal.Load()-antes != 3 {
 		t.Fatalf("sem Mock Padrao o circuito nao deveria abrir; esperado 3 chamadas reais, obtido %d", chamadasReal.Load()-antes)
+	}
+
+	// Ao cadastrar Mock Padrão depois, o circuito não pode já estar aberto
+	if _, err := itSemPadrao.Update().SetMockPadrao(mpBytes).Save(ctx); err != nil {
+		t.Fatalf("erro ao adicionar mock padrao: %v", err)
+	}
+	antes = chamadasReal.Load()
+	fazerRequisicao(t, app, "GET", "/cb-sem-padrao/teste", nil)
+	if chamadasReal.Load()-antes != 1 {
+		t.Fatalf("apos adicionar Mock Padrao o circuito deveria iniciar fechado; esperado 1 chamada real, obtido %d", chamadasReal.Load()-antes)
 	}
 }

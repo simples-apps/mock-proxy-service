@@ -89,6 +89,9 @@ func (s *servidorAPI) criarRegraMock(c fiber.Ctx) error {
 	if entrada.Resposta == nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": "campo resposta é obrigatório"})
 	}
+	if err := nucleo.ValidarRespostaMock(entrada.Resposta); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": err.Error()})
+	}
 
 	ctx := c.Context()
 	it, err := s.cliente.Integracao.Get(ctx, id)
@@ -163,6 +166,9 @@ func (s *servidorAPI) atualizarRegraMock(c fiber.Ctx) error {
 	}
 	if entrada.Resposta == nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": "campo resposta é obrigatório"})
+	}
+	if err := nucleo.ValidarRespostaMock(entrada.Resposta); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": err.Error()})
 	}
 
 	ctx := c.Context()

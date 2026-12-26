@@ -10,6 +10,7 @@ import (
 func TestResolverModo(t *testing.T) {
 	modoReal := nucleo.ModoReal
 	modoMock := nucleo.ModoMock
+	modoInvalido := nucleo.Modo("invalido")
 
 	casos := []struct {
 		nome           string
@@ -21,6 +22,7 @@ func TestResolverModo(t *testing.T) {
 		{"sem modo na integracao usa global mock", nucleo.ModoMock, nil, nucleo.ModoMock},
 		{"modo da integracao sobrescreve global", nucleo.ModoHibrido, &modoMock, nucleo.ModoMock},
 		{"modo real da integracao sobrescreve global mock", nucleo.ModoMock, &modoReal, nucleo.ModoReal},
+		{"modo invalido na integracao faz fallback para global", nucleo.ModoHibrido, &modoInvalido, nucleo.ModoHibrido},
 	}
 
 	for _, c := range casos {

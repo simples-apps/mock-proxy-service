@@ -140,8 +140,18 @@ func (s *servidorUI) criarRegraMockUI(c fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).SendString("integração não encontrada")
 	}
 
-	criterios := lerCriteriosForm(c)
-	resposta := lerRespostaForm(c)
+	criterios, err := lerCriteriosForm(c)
+	if err != nil {
+		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Reswap", "innerHTML")
+		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, false, err.Error()))
+	}
+	resposta, err := lerRespostaForm(c)
+	if err != nil {
+		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Reswap", "innerHTML")
+		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, false, err.Error()))
+	}
 	respBytes, _ := json.Marshal(resposta)
 
 	create := s.cliente.RegraMock.Create().
@@ -184,8 +194,18 @@ func (s *servidorUI) atualizarRegraMockUI(c fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).SendString("regra mock não encontrada")
 	}
 
-	criterios := lerCriteriosForm(c)
-	resposta := lerRespostaForm(c)
+	criterios, err := lerCriteriosForm(c)
+	if err != nil {
+		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Reswap", "innerHTML")
+		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, false, err.Error()))
+	}
+	resposta, err := lerRespostaForm(c)
+	if err != nil {
+		c.Set("HX-Retarget", "#form-regra-container")
+		c.Set("HX-Reswap", "innerHTML")
+		return render(c, FormularioRegraMock(RegraMockView{IntegracaoID: id, Nome: nome, Ativo: c.FormValue("ativo") == "on", RespStatus: 200}, false, err.Error()))
+	}
 	respBytes, _ := json.Marshal(resposta)
 
 	upd := r.Update().
@@ -269,7 +289,7 @@ func parseIDsRegraUI(c fiber.Ctx) (int, int, error) {
 	return id, regraID, nil
 }
 
-func lerCriteriosForm(c fiber.Ctx) *nucleo.CriterioMatch {
+func lerCriteriosForm(c fiber.Ctx) (*nucleo.CriterioMatch, error) {
 	metodo := strings.TrimSpace(c.FormValue("criterio_metodo"))
 	path := strings.TrimSpace(c.FormValue("criterio_path"))
 	headersStr := strings.TrimSpace(c.FormValue("criterio_headers"))
@@ -277,25 +297,29 @@ func lerCriteriosForm(c fiber.Ctx) *nucleo.CriterioMatch {
 
 	var headers map[string]string
 	if headersStr != "" {
-		_ = json.Unmarshal([]byte(headersStr), &headers)
+		if err := json.Unmarshal([]byte(headersStr), &headers); err != nil {
+			return nil, errForm("JSON inválido em headers dos critérios.")
+		}
 	}
 	var body map[string]any
 	if bodyStr != "" {
-		_ = json.Unmarshal([]byte(bodyStr), &body)
+		if err := json.Unmarshal([]byte(bodyStr), &body); err != nil {
+			return nil, errForm("JSON inválido em body JSONPath dos critérios.")
+		}
 	}
 
 	if metodo == "" && path == "" && len(headers) == 0 && len(body) == 0 {
-		return nil
+		return nil, nil
 	}
 	return &nucleo.CriterioMatch{
 		Metodo:  metodo,
 		Path:    path,
 		Headers: headers,
 		Body:    body,
-	}
+	}, nil
 }
 
-func lerRespostaForm(c fiber.Ctx) nucleo.RespostaMock {
+func lerRespostaForm(c fiber.Ctx) (nucleo.RespostaMock, error) {
 	status, _ := strconv.Atoi(c.FormValue("resp_status"))
 	if status <= 0 {
 		status = 200
@@ -304,12 +328,22 @@ func lerRespostaForm(c fiber.Ctx) nucleo.RespostaMock {
 	headersStr := strings.TrimSpace(c.FormValue("resp_headers"))
 	var headers map[string]string
 	if headersStr != "" {
-		_ = json.Unmarshal([]byte(headersStr), &headers)
+		if err := json.Unmarshal([]byte(headersStr), &headers); err != nil {
+			return nucleo.RespostaMock{}, errForm("JSON inválido em headers da resposta.")
+		}
 	}
-	return nucleo.RespostaMock{
+	resp := nucleo.RespostaMock{
 		Status:     status,
 		Headers:    headers,
 		Body:       c.FormValue("resp_body"),
 		LatenciaMs: latencia,
 	}
+	if err := nucleo.ValidarRespostaMock(&resp); err != nil {
+		return nucleo.RespostaMock{}, err
+	}
+	return resp, nil
 }
+
+type errForm string
+
+func (e errForm) Error() string { return string(e) }

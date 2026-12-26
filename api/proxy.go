@@ -119,7 +119,11 @@ func (s *servidorAPI) encaminharProxy(c fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"erro": "nenhuma regra mock satisfez a requisição"})
 
 	default: // nucleo.AcaoReal
-		return s.encaminharParaReal(c, it.URLBase, endpoint, bodyReq, cb)
+		var cbAtivo *nucleo.CircuitBreaker
+		if modoEfetivo == nucleo.ModoHibrido && mockPadrao != nil {
+			cbAtivo = cb
+		}
+		return s.encaminharParaReal(c, it.URLBase, endpoint, bodyReq, cbAtivo)
 	}
 }
 
@@ -151,7 +155,7 @@ func (s *servidorAPI) encaminharParaReal(
 
 	req, err := http.NewRequestWithContext(c.Context(), c.Method(), destino, bytes.NewReader(bodyReq))
 	if err != nil {
-		return c.Status(fiber.StatusBadGateway).JSON(fiber.Map{"erro": "erro ao criar requisição upstream"})
+		return c.Status(fiber.StatusBadGateway).JSON(fiber.Map{"erro": "erro ao criar requisição para integração real"})
 	}
 
 	for k, v := range c.Request().Header.All() {

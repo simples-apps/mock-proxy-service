@@ -136,6 +136,12 @@ func (s *servidorAPI) criarIntegracao(c fiber.Ctx) error {
 	if entrada.Modo != nil && *entrada.Modo != "" && !nucleo.ValidarModo(*entrada.Modo) {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": "modo deve ser real, mock ou hibrido"})
 	}
+	if err := nucleo.ValidarConfigCircuitBreaker(entrada.CircuitBreaker); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": err.Error()})
+	}
+	if err := nucleo.ValidarRespostaMock(entrada.MockPadrao); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": err.Error()})
+	}
 
 	create := s.cliente.Integracao.Create().
 		SetChave(entrada.Chave).
@@ -204,6 +210,12 @@ func (s *servidorAPI) atualizarIntegracao(c fiber.Ctx) error {
 	if entrada.Modo != nil && *entrada.Modo != "" && !nucleo.ValidarModo(*entrada.Modo) {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": "modo deve ser real, mock ou hibrido"})
 	}
+	if err := nucleo.ValidarConfigCircuitBreaker(entrada.CircuitBreaker); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": err.Error()})
+	}
+	if err := nucleo.ValidarRespostaMock(entrada.MockPadrao); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"erro": err.Error()})
+	}
 
 	upd := s.cliente.Integracao.UpdateOneID(id).
 		SetURLBase(entrada.URLBase)
@@ -253,7 +265,9 @@ func (s *servidorAPI) removerIntegracao(c fiber.Ctx) error {
 
 	ctx := c.Context()
 	// Remove regras vinculadas antes de remover a integração (evita falha de FK).
-	_, _ = s.cliente.RegraMock.Delete().Where(regramock.HasIntegracaoWith(integracao.ID(id))).Exec(ctx)
+	if _, err := s.cliente.RegraMock.Delete().Where(regramock.HasIntegracaoWith(integracao.ID(id))).Exec(ctx); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"erro": err.Error()})
+	}
 
 	if err := s.cliente.Integracao.DeleteOneID(id).Exec(ctx); err != nil {
 		if ent.IsNotFound(err) {
