@@ -114,7 +114,16 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}"
-          }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"chave\": \"pagamentos\",\n  \"url_base\": \"https://api.pagamentos.com\",\n  \"modo\": \"hibrido\"\n}"
+            }
+          ]
         },
         {
           "name": "Atualizar Integração",
@@ -126,7 +135,16 @@
               "raw": "{\n  \"url_base\": \"https://api-v2.pagamentos.com\",\n  \"modo\": \"mock\",\n  \"circuit_breaker\": {\n    \"limiar_falhas\": 5,\n    \"janela_segundos\": 60,\n    \"tempo_recuperacao_segundos\": 30\n  },\n  \"mock_padrao\": {\n    \"status\": 503,\n    \"body\": \"{\\\"erro\\\":\\\"fallback\\\"}\",\n    \"latencia_ms\": 10\n  }\n}"
             },
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}"
-          }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"chave\": \"pagamentos\",\n  \"url_base\": \"https://api-v2.pagamentos.com\",\n  \"modo\": \"mock\"\n}"
+            }
+          ]
         },
         {
           "name": "Remover Integração",
@@ -134,7 +152,16 @@
             "method": "DELETE",
             "header": [],
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}"
-          }
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
         }
       ]
     },
@@ -147,7 +174,16 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}/regras-mock"
-          }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": 1,\n    \"integracao_id\": 1,\n    \"nome\": \"Pagamento VIP aprovado\",\n    \"ativo\": true\n  }\n]"
+            }
+          ]
         },
         {
           "name": "Cadastrar Regra Mock",
@@ -176,7 +212,16 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}/regras-mock/{{regraId}}"
-          }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"integracao_id\": 1,\n  \"nome\": \"Pagamento VIP aprovado\",\n  \"ativo\": true\n}"
+            }
+          ]
         },
         {
           "name": "Atualizar Regra Mock",
@@ -188,7 +233,16 @@
               "raw": "{\n  \"nome\": \"Pagamento VIP pendente\",\n  \"ativo\": true,\n  \"criterios\": {\n    \"metodo\": \"POST\",\n    \"path\": \"/cobrancas/*\"\n  },\n  \"resposta\": {\n    \"status\": 202,\n    \"body\": \"{\\\"status\\\":\\\"pendente\\\"}\",\n    \"latencia_ms\": 0\n  }\n}"
             },
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}/regras-mock/{{regraId}}"
-          }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"integracao_id\": 1,\n  \"nome\": \"Pagamento VIP pendente\",\n  \"ativo\": true\n}"
+            }
+          ]
         },
         {
           "name": "Ativar Regra Mock",
@@ -196,7 +250,16 @@
             "method": "PATCH",
             "header": [],
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}/regras-mock/{{regraId}}/ativar"
-          }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"integracao_id\": 1,\n  \"nome\": \"Pagamento VIP pendente\",\n  \"ativo\": true\n}"
+            }
+          ]
         },
         {
           "name": "Desativar Regra Mock",
@@ -204,7 +267,16 @@
             "method": "PATCH",
             "header": [],
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}/regras-mock/{{regraId}}/desativar"
-          }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"integracao_id\": 1,\n  \"nome\": \"Pagamento VIP pendente\",\n  \"ativo\": false\n}"
+            }
+          ]
         },
         {
           "name": "Remover Regra Mock",
@@ -212,7 +284,16 @@
             "method": "DELETE",
             "header": [],
             "url": "{{baseUrl}}/api/v1/integracoes/{{integracaoId}}/regras-mock/{{regraId}}"
-          }
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
         }
       ]
     },
@@ -232,7 +313,16 @@
               "raw": "{\n  \"cliente\": {\n    \"tipo\": \"vip\"\n  },\n  \"valor\": 150.0\n}"
             },
             "url": "{{baseUrl}}/{{chave}}/cobrancas/v1/cartao"
-          }
+          },
+          "response": [
+            {
+              "name": "201 Created (Mock)",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"status\": \"aprovado\"\n}"
+            }
+          ]
         }
       ]
     }
