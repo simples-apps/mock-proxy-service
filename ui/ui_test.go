@@ -6,12 +6,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gofiber/fiber/v3"
+	"github.com/simples-apps/mock-proxy-service/api"
 	"github.com/simples-apps/mock-proxy-service/ui"
 )
 
-func TestRotaRaizComUIRetornaHTML(t *testing.T) {
-	app := fiber.New()
+// TestModoUIRotaRaizRetornaHTML verifica o comportamento combinado api+ui:
+// com RegistrarRotas aplicado ao servidor, GET / deve retornar 200 com HTML.
+func TestModoUIRotaRaizRetornaHTML(t *testing.T) {
+	app := api.NovoServidor()
 	ui.RegistrarRotas(app)
 
 	req := httptest.NewRequest("GET", "/", nil)
