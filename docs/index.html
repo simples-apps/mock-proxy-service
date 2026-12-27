@@ -546,8 +546,11 @@
 
       <section class="card" id="passo-1">
         <h2><span class="step-num">1</span>Subir o serviço</h2>
-        <p>Com Go <code>1.26+</code> instalado, clone o repositório e escolha como quer executar:</p>
+        <p>Você pode baixar o executável pronto na página de <a href="https://github.com/simples-apps/mock-proxy-service/releases" target="_blank" rel="noreferrer">Releases do GitHub</a>: escolha macOS, Linux ou Windows, extraia o arquivo e execute <code>mock-proxy-service</code> (ou <code>mock-proxy-service.exe</code> no Windows). Use <code>--ui</code> para abrir a interface web.</p>
+        <p>Para executar pelo código-fonte, instale Go <code>1.26+</code> pelo <a href="https://go.dev/dl/" target="_blank" rel="noreferrer">site oficial</a>. No macOS, use o instalador <code>.pkg</code>; no Windows, o <code>.msi</code>; no Linux, siga as instruções do pacote <code>.tar.gz</code> ou do gerenciador da sua distribuição. Depois, confira com <code>go version</code>, clone o repositório e rode:</p>
         <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button><code># Com interface web (recomendado para explorar)
+git clone https://github.com/simples-apps/mock-proxy-service.git
+cd mock-proxy-service
 go run . --ui
 
 # Apenas API REST e Proxy (health check em GET /)

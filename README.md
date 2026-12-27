@@ -3,6 +3,8 @@
 Serviço proxy em Go que orquestra requisições entre APIs com suporte a **Regras Mock** dinâmicas, **Circuit Breaker** por **Integração** e fallback automático para **Mock Padrão**.
 
 > **Tutorial interativo (GitHub Pages):** [simples-apps.github.io/mock-proxy-service](https://simples-apps.github.io/mock-proxy-service/) (fonte em [`docs/index.html`](docs/index.html))
+>
+> **Baixar versões prontas:** [Releases do GitHub](https://github.com/simples-apps/mock-proxy-service/releases) — escolha o executável para macOS, Linux ou Windows.
 
 ## Visão geral
 
@@ -83,6 +85,19 @@ flowchart TD
 ### Pré-requisitos
 
 - Go `1.26+`
+
+Instale o Go pelo [site oficial](https://go.dev/dl/) e escolha o instalador correspondente ao seu sistema: pacote `.pkg` para macOS, pacote Linux (`.tar.gz` ou o gerenciador da distribuição) ou instalador `.msi` para Windows. Siga as instruções da página e confirme com `go version`.
+
+Se preferir não instalar o Go, baixe o executável da sua plataforma na página de [Releases](https://github.com/simples-apps/mock-proxy-service/releases), extraia o arquivo e execute `mock-proxy-service` (no Windows, `mock-proxy-service.exe`). O serviço escuta na porta `3000`; use `--ui` para abrir a interface web. Mantenha o executável e o diretório de trabalho juntos para que o banco SQLite local seja criado no local esperado.
+
+### Executar a partir do código-fonte
+
+Clone o repositório e entre na pasta:
+
+```bash
+git clone https://github.com/simples-apps/mock-proxy-service.git
+cd mock-proxy-service
+```
 
 ### Modo API-only (padrão)
 
